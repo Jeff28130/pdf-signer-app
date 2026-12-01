@@ -24,7 +24,14 @@
       "action": "/",
       "accept": {
         "application/pdf": [".pdf"]
-      }
+      },
+      "icons": [
+        {
+          "src": "/pdf-reader-icon.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
