@@ -3046,6 +3046,19 @@ export default function PdfViewer() {
     void openPdf(file.name, async () => new Uint8Array(await file.arrayBuffer()));
   }
 
+  useEffect(() => {
+    const lq = (window as unknown as {
+      launchQueue?: { setConsumer: (cb: (params: { files?: Array<{ getFile: () => Promise<File> }> }) => void) => void };
+    }).launchQueue;
+    if (!lq) return;
+    lq.setConsumer(async (params) => {
+      const handle = params.files?.[0];
+      if (!handle) return;
+      const file = await handle.getFile();
+      void openPdf(file.name, async () => new Uint8Array(await file.arrayBuffer()));
+    });
+  }, []);
+
   // New Blank PDF: a single US Letter page, opened exactly like an uploaded file.
   const createBlankPdf = () => {
     void openPdf("Untitled.pdf", async () => {
