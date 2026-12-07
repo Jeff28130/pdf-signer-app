@@ -1,0 +1,1 @@
+mkdir -p public/.well-known && touch public/.well-known/assetlinks.json
