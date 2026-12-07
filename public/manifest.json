@@ -7,16 +7,22 @@
   "theme_color": "#2563eb",
   "icons": [
     {
-      "src": "/pdf-reader-icon.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/pdf-reader-logo.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "file_handlers": [
@@ -27,7 +33,7 @@
       },
       "icons": [
         {
-          "src": "/pdf-reader-icon.png",
+          "src": "/icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
