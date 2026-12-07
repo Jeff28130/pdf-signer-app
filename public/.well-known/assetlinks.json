@@ -1,1 +1,9 @@
-mkdir -p public/.well-known && touch public/.well-known/assetlinks.json
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.pdf_signer_app.twa",
+        "sha256_cert_fingerprints": ["FC:A1:0A:C2:85:E7:CB:2C:70:1D:1D:EE:8F:3F:D1:C9:DC:2E:CA:05:6A:EF:B9:4F:37:DC:E1:B2:64:4D:EE:D9"]
+      }
+    }]
+
