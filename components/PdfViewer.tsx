@@ -4839,10 +4839,12 @@ export default function PdfViewer() {
 
           <div className="flex">
             {sidebarOpen && (
-              <aside
+              <>
+                <div aria-hidden="true" onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-20 bg-black/20 sm:hidden" />
+                <aside
                 ref={sidebarRef}
                 aria-label="Page thumbnails"
-                className="sticky left-0 z-10 w-40 shrink-0 self-start overflow-y-auto overscroll-contain border-r border-neutral-200 bg-white px-2 py-3"
+                className="sticky left-0 z-30 sm:z-10 w-40 shrink-0 self-start overflow-y-auto overscroll-contain border-r border-neutral-200 bg-white px-2 py-3"
                 style={{ top: headerH, height: `calc(100dvh - ${headerH}px)` }}
               >
                 <div className="mb-3 flex flex-col gap-1.5">
@@ -4870,6 +4872,7 @@ export default function PdfViewer() {
                   ))}
                 </div>
               </aside>
+            </>
             )}
           <main ref={mainRef} className="flex min-w-0 flex-1 flex-col gap-4 px-4 py-6">
             {pages.map((page, i) => (
