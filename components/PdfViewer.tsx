@@ -4492,7 +4492,7 @@ export default function PdfViewer() {
                 className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-wait disabled:opacity-60"
               >
                 <PlusIcon className="h-4 w-4" />
-                Page
+                Add Page
               </button>
 
               <button
@@ -4559,7 +4559,7 @@ export default function PdfViewer() {
                   <>
                   <div className="fixed inset-0 z-30" onClick={() => setMobileMoreOpen(false)} />
                   <div className="absolute right-0 top-full z-40 mt-1 w-56 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-xl">
-                    <button type="button" onClick={() => { setMobileMoreOpen(false); openPicker(); }} className="block w-full px-3 py-2 text-left text-xs font-semibold text-blue-600 hover:bg-neutral-50">Finish &amp; Download</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleFinish(); }} className="block w-full px-3 py-2 text-left text-xs font-semibold text-blue-600 hover:bg-neutral-50">Finish &amp; Download</button>
                     <button type="button" onClick={() => { setMobileMoreOpen(false); openPicker(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Choose PDF</button>
                     <button type="button" onClick={() => { setMobileMoreOpen(false); openImagePicker(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Add Image</button>
                     <button type="button" onClick={() => { setMobileMoreOpen(false); toggleComment(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Comment</button>
