@@ -4399,7 +4399,7 @@ export default function PdfViewer() {
               <div
                 role="group"
                 aria-label="Zoom"
-                className="inline-flex items-center rounded-lg border border-neutral-300 bg-neutral-50 p-0.5"
+                className="hidden sm:inline-flex items-center rounded-lg border border-neutral-300 bg-neutral-50 p-0.5"
               >
                 <button
                   type="button"
