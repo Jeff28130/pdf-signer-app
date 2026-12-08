@@ -8,8 +8,8 @@ export default function Home() {
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
-    const fadeTimer = setTimeout(() => setFading(true), 1700);
-    const hideTimer = setTimeout(() => setShowSplash(false), 2000);
+    const fadeTimer = setTimeout(() => setFading(true), 3600);
+    const hideTimer = setTimeout(() => setShowSplash(false), 4000);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(hideTimer);
@@ -20,16 +20,16 @@ export default function Home() {
     <>
       {showSplash && (
         <div
-          className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-neutral-100 transition-opacity duration-300 ${
+          className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-neutral-100 transition-opacity duration-400 ${
             fading ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
         >
           <img
             src="/icon-512.png"
             alt="PDF Reader"
-            className="h-36 w-36 rounded-3xl shadow-xl"
+            className="h-72 w-72 max-w-[75vw] rounded-[2.5rem] shadow-2xl"
           />
-          <p className="mt-4 text-xl font-bold tracking-tight text-neutral-800">
+          <p className="mt-6 text-2xl font-bold tracking-tight text-neutral-800">
             PDF Reader
           </p>
         </div>
