@@ -2865,7 +2865,8 @@ function SignatureModal({
           <SignatureCanvas
             ref={sigRef}
             penColor="#111827"
-            onBegin={() => setHasInk(true)}
+            clearOnResize={false}
+            onBegin={() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); setHasInk(true); }}
             canvasProps={{
               className: "absolute inset-0 h-full w-full cursor-crosshair touch-none",
               style: { touchAction: "none" },
