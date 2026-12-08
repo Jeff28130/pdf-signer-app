@@ -4452,7 +4452,7 @@ export default function PdfViewer() {
                 onClick={rotateCcw}
                 aria-label="Rotate counter-clockwise"
                 title="Rotate counter-clockwise"
-                className={TOOL_ICON_BTN}
+                className={"hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-300 bg-white text-neutral-800 transition-colors hover:bg-neutral-50"}
               >
                 <RotateCcwIcon className="h-4 w-4" />
               </button>
@@ -4509,30 +4509,6 @@ export default function PdfViewer() {
                 <SearchIcon className="h-4 w-4" />
               </button>
 
-              <div className="relative sm:hidden">
-                <button
-                  type="button"
-                  onClick={() => setMobileMoreOpen((v) => !v)}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 hover:bg-neutral-50"
-                >
-                  More ▾
-                </button>
-                {mobileMoreOpen && (
-                  <div className="absolute left-0 top-full z-40 mt-1 w-52 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-xl">
-                    <button type="button" onClick={() => { setMobileMoreOpen(false); openPicker(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Choose PDF</button>
-                    <button type="button" onClick={() => { setMobileMoreOpen(false); openImagePicker(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Add Image</button>
-                    <button type="button" onClick={() => { setMobileMoreOpen(false); toggleComment(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Comment</button>
-                    <button type="button" onClick={() => { setMobileMoreOpen(false); rotateCcw(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Rotate Page</button>
-                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleAddPage(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">+ Add Blank Page</button>
-                    <button type="button" onClick={() => { setMobileMoreOpen(false); searchOpen ? closeSearch() : openSearch(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Search Text</button>
-                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleGmail(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Gmail</button>
-                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleCompress(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Compress PDF</button>
-                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleExportImage("jpeg"); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Export Page as JPEG</button>
-                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleExportImage("png"); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Export Page as PNG</button>
-                  </div>
-                )}
-              </div>
-
               <div className="flex flex-wrap items-center justify-center gap-1.5 sm:ml-auto sm:gap-3">
                 {fileName && (
                   <span
@@ -4570,6 +4546,30 @@ export default function PdfViewer() {
                   <ShareIcon className="h-4 w-4" />
                   Share
                 </button>
+                <div className="relative sm:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileMoreOpen((v) => !v)}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 hover:bg-neutral-50"
+                >
+                  More ▾
+                </button>
+                {mobileMoreOpen && (
+                  <div className="absolute left-0 top-full z-40 mt-1 w-52 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-xl">
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); openPicker(); }} className="block w-full px-3 py-2 text-left text-xs font-semibold text-blue-600 hover:bg-neutral-50">Finish &amp; Download</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); openPicker(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Choose PDF</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); openImagePicker(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Add Image</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); toggleComment(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Comment</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); rotateCcw(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Rotate Page</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleAddPage(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">+ Add Blank Page</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); searchOpen ? closeSearch() : openSearch(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Search Text</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleGmail(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Gmail</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleCompress(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Compress PDF</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleExportImage("jpeg"); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Export Page as JPEG</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleExportImage("png"); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Export Page as PNG</button>
+                  </div>
+                )}
+              </div>
                 <button
                   type="button"
                   onClick={handleGmail}
@@ -4628,7 +4628,7 @@ export default function PdfViewer() {
                 </div>
                 <button
                   type="button"
-                  onClick={handleFinish} disabled={exporting || loading} className="inline-flex h-8 items-center rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-wait disabled:bg-blue-400"
+                  onClick={handleFinish} disabled={exporting || loading} className="hidden sm:inline-flex h-8 items-center rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-wait disabled:bg-blue-400"
                 >
                   {exporting ? "Preparing…" : "Finish & Download"}
                 </button>
