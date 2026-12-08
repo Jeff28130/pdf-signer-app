@@ -8,8 +8,8 @@ export default function Home() {
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
-    const fadeTimer = setTimeout(() => setFading(true), 3600);
-    const hideTimer = setTimeout(() => setShowSplash(false), 4000);
+    const fadeTimer = setTimeout(() => setFading(true), 2600);
+    const hideTimer = setTimeout(() => setShowSplash(false), 3000);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(hideTimer);
