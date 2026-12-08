@@ -4867,7 +4867,7 @@ export default function PdfViewer() {
                       pageNumber={i + 1}
                       rotation={extraRotation}
                       active={currentPage === i + 1}
-                      onClick={() => scrollToPage(i + 1)}
+                      onClick={() => { scrollToPage(i + 1); if (window.innerWidth < 640) setSidebarOpen(false); }}
                     />
                   ))}
                 </div>
