@@ -4555,7 +4555,7 @@ export default function PdfViewer() {
                   More ▾
                 </button>
                 {mobileMoreOpen && (
-                  <div className="absolute left-0 top-full z-40 mt-1 w-52 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-xl">
+                  <div className="absolute right-0 top-full z-40 mt-1 w-56 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-xl">
                     <button type="button" onClick={() => { setMobileMoreOpen(false); openPicker(); }} className="block w-full px-3 py-2 text-left text-xs font-semibold text-blue-600 hover:bg-neutral-50">Finish &amp; Download</button>
                     <button type="button" onClick={() => { setMobileMoreOpen(false); openPicker(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Choose PDF</button>
                     <button type="button" onClick={() => { setMobileMoreOpen(false); openImagePicker(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Add Image</button>
