@@ -3846,6 +3846,22 @@ export default function PdfViewer() {
         }
       };
 
+      if (/Android/i.test(navigator.userAgent) && typeof navigator.share === "function") {
+        const printFile = new File([out as BlobPart], `${(fileName ?? "document").replace(/\.pdf$/i, "")}.pdf`, { type: "application/pdf" });
+        if (typeof navigator.canShare !== "function" || navigator.canShare({ files: [printFile] })) {
+          try {
+            await navigator.share({ files: [printFile], title: printFile.name });
+            URL.revokeObjectURL(url);
+            return;
+          } catch (err) {
+            if ((err as { name?: string })?.name === "AbortError") {
+              URL.revokeObjectURL(url);
+              return;
+            }
+          }
+        }
+      }
+
       const iframe = document.createElement("iframe");
       iframe.setAttribute("aria-hidden", "true");
       iframe.tabIndex = -1;
