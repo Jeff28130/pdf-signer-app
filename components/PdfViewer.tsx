@@ -2982,7 +2982,8 @@ export default function PdfViewer() {
   const [signatureOpen, setSignatureOpen] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [exportMenuOpen, setExportMenuOpen] = useState(false); // the "Export As" dropdown
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false); // the "Export As" dropdown
   const [notice, setNotice] = useState<string | null>(null); // brief confirmation banner
   const [addingPage, setAddingPage] = useState(false); // while "+ Page" is working
 
@@ -4325,7 +4326,7 @@ export default function PdfViewer() {
                 type="button"
                 onClick={openPicker}
                 disabled={loading || exporting}
-                className="inline-flex h-8 items-center rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-wait disabled:opacity-60"
+                className="hidden sm:inline-flex h-8 items-center rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-wait disabled:opacity-60"
               >
                 {loading ? "Loading…" : "Choose PDF"}
               </button>
@@ -4375,7 +4376,7 @@ export default function PdfViewer() {
               <button
                 type="button"
                 onClick={openImagePicker}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
                 <ImageIcon className="h-4 w-4" />
                 Add Image
@@ -4385,7 +4386,7 @@ export default function PdfViewer() {
                 type="button"
                 onClick={toggleComment}
                 aria-pressed={mode === "comment"}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                className={`hidden sm:inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   mode === "comment"
                     ? "border-blue-600 bg-blue-600 text-white hover:bg-blue-700"
                     : "border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50"
@@ -4459,7 +4460,7 @@ export default function PdfViewer() {
               <div
                 role="group"
                 aria-label="Page navigation"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-300 bg-neutral-50 px-2 text-xs text-neutral-600"
+                className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-300 bg-neutral-50 px-2 text-xs text-neutral-600"
               >
                 <span>Page</span>
                 <input
@@ -4487,7 +4488,7 @@ export default function PdfViewer() {
                 onClick={handleAddPage}
                 disabled={loading || exporting || addingPage}
                 title="Add a blank page at the end"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-wait disabled:opacity-60"
+                className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-wait disabled:opacity-60"
               >
                 <PlusIcon className="h-4 w-4" />
                 Page
@@ -4508,7 +4509,31 @@ export default function PdfViewer() {
                 <SearchIcon className="h-4 w-4" />
               </button>
 
-              <div className="ml-auto flex items-center gap-3">
+              <div className="relative sm:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileMoreOpen((v) => !v)}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 hover:bg-neutral-50"
+                >
+                  More ▾
+                </button>
+                {mobileMoreOpen && (
+                  <div className="absolute left-0 top-full z-40 mt-1 w-52 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-xl">
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); openPicker(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Choose PDF</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); openImagePicker(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Add Image</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); toggleComment(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Comment</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); rotateCcw(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Rotate Page</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleAddPage(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">+ Add Blank Page</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); searchOpen ? closeSearch() : openSearch(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Search Text</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleGmail(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Gmail</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleCompress(); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Compress PDF</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleExportImage("jpeg"); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Export Page as JPEG</button>
+                    <button type="button" onClick={() => { setMobileMoreOpen(false); handleExportImage("png"); }} className="block w-full px-3 py-2 text-left text-xs text-neutral-800 hover:bg-neutral-50">Export Page as PNG</button>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-1.5 sm:ml-auto sm:gap-3">
                 {fileName && (
                   <span
                     className="hidden max-w-[12rem] truncate text-xs text-neutral-500 lg:block"
@@ -4551,12 +4576,12 @@ export default function PdfViewer() {
                   disabled={exporting || loading}
                   aria-label="Gmail"
                   title="Save the PDF and open a new Gmail message"
-                  className="inline-flex h-8 items-center rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 gap-1.5 disabled:cursor-wait disabled:opacity-60"
+                  className="hidden sm:inline-flex h-8 items-center rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 gap-1.5 disabled:cursor-wait disabled:opacity-60"
                 >
                   <MailIcon className="h-4 w-4" />
                   Gmail
                 </button>
-                <div ref={exportMenuRef} className="relative">
+                <div ref={exportMenuRef} className="relative hidden sm:block">
                   <button
                     type="button"
                     onClick={() => setExportMenuOpen((v) => !v)}
