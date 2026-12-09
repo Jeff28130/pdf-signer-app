@@ -1719,22 +1719,128 @@ function ResizeHandle({
   resize: ReturnType<typeof useBoxResize>;
   label: string;
 }) {
+  const originRef = useRef<{ x: number; y: number } | null>(null);
+  const vis = active ? "visible" : "invisible group-hover:visible";
+
+  const makeEdgeHandlers = (axis: "x" | "y", dir: 1 | -1) => ({
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      originRef.current = { x: e.clientX, y: e.clientY };
+      resize.onPointerDown(e);
+    },
+    onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      const o = originRef.current;
+      if (!o) return;
+      const synthX = axis === "x" ? o.x + (e.clientX - o.x) * dir : o.x;
+      const synthY = axis === "y" ? o.y + (e.clientY - o.y) * dir : o.y;
+      resize.onPointerMove({
+        ...e,
+        clientX: synthX,
+        clientY: synthY,
+        stopPropagation: () => e.stopPropagation(),
+      } as PointerEvent<HTMLElement>);
+    },
+    onPointerUp: (e: PointerEvent<HTMLElement>) => {
+      originRef.current = null;
+      resize.onPointerUp(e);
+    },
+    onPointerCancel: (e: PointerEvent<HTMLElement>) => {
+      originRef.current = null;
+      resize.onPointerCancel(e);
+    },
+    onLostPointerCapture: () => {
+      originRef.current = null;
+      resize.onLostPointerCapture();
+    },
+  });
+
+  const baseBtn =
+    "absolute flex touch-none select-none items-center justify-center [-webkit-user-drag:none]";
+
   return (
-    <button
-      type="button"
-      aria-label={`Resize ${label}`}
-      {...resize}
-      draggable={false}
-      onDragStart={(e) => e.preventDefault()}
-      onContextMenu={(e) => e.preventDefault()}
-      onClick={(e) => e.stopPropagation()}
-      style={{ touchAction: "none" }}
-      className={`absolute bottom-0 right-0 flex h-6 w-6 translate-x-1/2 translate-y-1/2 cursor-nwse-resize touch-none select-none items-center justify-center [-webkit-user-drag:none] ${
-        active ? "visible" : "invisible group-hover:visible"
-      }`}
-    >
-      <span className="pointer-events-none h-3 w-3 rounded-full border-2 border-white bg-blue-600 shadow" />
-    </button>
+    <>
+      {/* Top edge handle (up/down) */}
+      <button
+        type="button"
+        aria-label={`Resize ${label} top`}
+        {...makeEdgeHandlers("y", -1)}
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={(e) => e.stopPropagation()}
+        style={{ touchAction: "none" }}
+        className={`${baseBtn} left-1/2 top-0 h-5 w-8 -translate-x-1/2 -translate-y-1/2 cursor-ns-resize ${vis}`}
+      >
+        <span className="pointer-events-none flex h-3 w-5 items-center justify-center rounded-full border border-white bg-blue-600 text-[9px] font-bold leading-none text-white shadow">
+          ↕
+        </span>
+      </button>
+
+      {/* Bottom edge handle (up/down) */}
+      <button
+        type="button"
+        aria-label={`Resize ${label} bottom`}
+        {...makeEdgeHandlers("y", 1)}
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={(e) => e.stopPropagation()}
+        style={{ touchAction: "none" }}
+        className={`${baseBtn} bottom-0 left-1/2 h-5 w-8 -translate-x-1/2 translate-y-1/2 cursor-ns-resize ${vis}`}
+      >
+        <span className="pointer-events-none flex h-3 w-5 items-center justify-center rounded-full border border-white bg-blue-600 text-[9px] font-bold leading-none text-white shadow">
+          ↕
+        </span>
+      </button>
+
+      {/* Left edge handle (left/right) */}
+      <button
+        type="button"
+        aria-label={`Resize ${label} left`}
+        {...makeEdgeHandlers("x", -1)}
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={(e) => e.stopPropagation()}
+        style={{ touchAction: "none" }}
+        className={`${baseBtn} left-0 top-1/2 h-8 w-5 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize ${vis}`}
+      >
+        <span className="pointer-events-none flex h-5 w-3 items-center justify-center rounded-full border border-white bg-blue-600 text-[9px] font-bold leading-none text-white shadow">
+          ↔
+        </span>
+      </button>
+
+      {/* Right edge handle (left/right) */}
+      <button
+        type="button"
+        aria-label={`Resize ${label} right`}
+        {...makeEdgeHandlers("x", 1)}
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={(e) => e.stopPropagation()}
+        style={{ touchAction: "none" }}
+        className={`${baseBtn} right-0 top-1/2 h-8 w-5 -translate-y-1/2 translate-x-1/2 cursor-ew-resize ${vis}`}
+      >
+        <span className="pointer-events-none flex h-5 w-3 items-center justify-center rounded-full border border-white bg-blue-600 text-[9px] font-bold leading-none text-white shadow">
+          ↔
+        </span>
+      </button>
+
+      {/* Bottom-right corner handle */}
+      <button
+        type="button"
+        aria-label={`Resize ${label}`}
+        {...resize}
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={(e) => e.stopPropagation()}
+        style={{ touchAction: "none" }}
+        className={`${baseBtn} bottom-0 right-0 h-6 w-6 translate-x-1/2 translate-y-1/2 cursor-nwse-resize ${vis}`}
+      >
+        <span className="pointer-events-none h-3 w-3 rounded-full border-2 border-white bg-blue-600 shadow" />
+      </button>
+    </>
   );
 }
 
