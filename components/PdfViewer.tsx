@@ -4589,17 +4589,6 @@ export default function PdfViewer() {
                 </>
                 )}
               </div>
-                <button
-                  type="button"
-                  onClick={handleGmail}
-                  disabled={exporting || loading}
-                  aria-label="Gmail"
-                  title="Save the PDF and open a new Gmail message"
-                  className="hidden sm:inline-flex h-8 items-center rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 gap-1.5 disabled:cursor-wait disabled:opacity-60"
-                >
-                  <MailIcon className="h-4 w-4" />
-                  Gmail
-                </button>
                 <div ref={exportMenuRef} className="relative hidden sm:block">
                   <button
                     type="button"
