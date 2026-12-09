@@ -4526,7 +4526,7 @@ export default function PdfViewer() {
                 <SearchIcon className="h-4 w-4" />
               </button>
 
-              <div className="flex flex-wrap items-center justify-center gap-1 sm:ml-auto sm:gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-3">
                 {fileName && (
                   <span
                     className="hidden max-w-[12rem] truncate text-xs text-neutral-500 lg:block"
