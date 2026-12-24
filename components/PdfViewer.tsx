@@ -4270,7 +4270,8 @@ export default function PdfViewer() {
     const onTouchMove = (e: TouchEvent) => {
       if (e.touches.length === 2 && startDist > 0) {
         e.preventDefault();
-        const ratio = dist(e.touches) / startDist;
+        const rawRatio = dist(e.touches) / startDist;
+        const ratio = 1 + (rawRatio - 1) * 0.75;
         pendingZoom = Math.round(clamp(startZoom * ratio, ZOOM_MIN, ZOOM_MAX));
         if (!rafId) {
           rafId = requestAnimationFrame(() => {
