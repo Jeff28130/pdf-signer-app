@@ -4253,7 +4253,7 @@ export default function PdfViewer() {
     if (!el || !hasDoc) return;
     let startDist = 0;
     let startZoom = 100;
-    let pendingZoom = 100;
+    let liveExactZoom = 100;
     let rafId = 0;
 
     const getContent = () => el.querySelector("main") as HTMLElement | null;
@@ -4263,7 +4263,9 @@ export default function PdfViewer() {
       if (e.touches.length === 2) {
         startDist = dist(e.touches);
         startZoom = liveZoomRef.current;
-        pendingZoom = startZoom;
+        liveExactZoom = startZoom;
+        const content = getContent();
+        if (content) content.style.willChange = "transform";
       }
     };
 
@@ -4271,16 +4273,16 @@ export default function PdfViewer() {
       if (e.touches.length === 2 && startDist > 0) {
         e.preventDefault();
         const rawRatio = dist(e.touches) / startDist;
-        const ratio = 1 + (rawRatio - 1) * 0.75;
-        pendingZoom = Math.round(clamp(startZoom * ratio, ZOOM_MIN, ZOOM_MAX));
+        const dampedRatio = 1 + (rawRatio - 1) * 0.5;
+        liveExactZoom = clamp(startZoom * dampedRatio, ZOOM_MIN, ZOOM_MAX);
         if (!rafId) {
           rafId = requestAnimationFrame(() => {
             rafId = 0;
             const content = getContent();
             if (content && startZoom > 0) {
-              const liveRatio = pendingZoom / startZoom;
+              const liveScale = liveExactZoom / startZoom;
               content.style.transformOrigin = "top center";
-              content.style.transform = `scale(${liveRatio})`;
+              content.style.transform = `scale(${liveScale.toFixed(4)})`;
             }
           });
         }
@@ -4298,9 +4300,11 @@ export default function PdfViewer() {
         if (content) {
           content.style.transform = "";
           content.style.transformOrigin = "";
+          content.style.willChange = "";
         }
-        if (pendingZoom !== liveZoomRef.current) {
-          setZoom(pendingZoom);
+        const finalZoom = Math.round(liveExactZoom);
+        if (finalZoom !== liveZoomRef.current) {
+          setZoom(finalZoom);
         }
       }
     };
