@@ -44,8 +44,7 @@
         {
           "name": "file",
           "accept": [
-            "application/pdf",
-            ".pdf"
+            "application/pdf"
           ]
         }
       ]
