@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   themeColor: '#ffffff', // match theme_color in your manifest
 };
 

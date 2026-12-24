@@ -4263,7 +4263,7 @@ export default function PdfViewer() {
     <div
       ref={scrollRef}
       className="h-screen overflow-y-auto overscroll-y-contain bg-neutral-100"
-      style={{ height: "100dvh", overscrollBehaviorY: "contain" }}
+      style={{ height: "100dvh", overscrollBehaviorY: "contain", paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       <input
         ref={inputRef}
@@ -4441,7 +4441,7 @@ export default function PdfViewer() {
               <div
                 role="group"
                 aria-label="Zoom"
-                className="hidden sm:inline-flex items-center rounded-lg border border-neutral-300 bg-neutral-50 p-0.5"
+                className="inline-flex items-center rounded-lg border border-neutral-300 bg-neutral-50 p-0.5"
               >
                 <button
                   type="button"
