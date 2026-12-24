@@ -44,7 +44,7 @@ const MIN_SIGNATURE_WIDTH = 0.06;
 
 // Page zoom in percent. 100% = the original page width (max-w-3xl, or the viewport if narrower).
 const ZOOM_MIN = 50;
-const ZOOM_MAX = 250;
+const ZOOM_MAX = 400;
 const ZOOM_STEP = 10;
 
 // Text metrics shared by the on-screen editor and the PDF export so they line up.
@@ -4254,9 +4254,13 @@ export default function PdfViewer() {
     let startDist = 0;
     let startZoom = 100;
     let liveExactZoom = 100;
+    let midX = 0;
+    let midY = 0;
+    let startScrollLeft = 0;
+    let startScrollTop = 0;
     let rafId = 0;
 
-    const getContent = () => el.querySelector("main") as HTMLElement | null;
+    const getContent = () => mainRef.current;
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
 
     const onTouchStart = (e: TouchEvent) => {
@@ -4264,6 +4268,11 @@ export default function PdfViewer() {
         startDist = dist(e.touches);
         startZoom = liveZoomRef.current;
         liveExactZoom = startZoom;
+        const rect = el.getBoundingClientRect();
+        midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+        midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+        startScrollLeft = el.scrollLeft;
+        startScrollTop = el.scrollTop;
         const content = getContent();
         if (content) content.style.willChange = "transform";
       }
@@ -4273,7 +4282,7 @@ export default function PdfViewer() {
       if (e.touches.length === 2 && startDist > 0) {
         e.preventDefault();
         const rawRatio = dist(e.touches) / startDist;
-        const dampedRatio = 1 + (rawRatio - 1) * 0.5;
+        const dampedRatio = 1 + (rawRatio - 1) * 0.65;
         liveExactZoom = clamp(startZoom * dampedRatio, ZOOM_MIN, ZOOM_MAX);
         if (!rafId) {
           rafId = requestAnimationFrame(() => {
@@ -4281,7 +4290,9 @@ export default function PdfViewer() {
             const content = getContent();
             if (content && startZoom > 0) {
               const liveScale = liveExactZoom / startZoom;
-              content.style.transformOrigin = "top center";
+              const originX = startScrollLeft + midX;
+              const originY = startScrollTop + midY;
+              content.style.transformOrigin = `${originX}px ${originY}px`;
               content.style.transform = `scale(${liveScale.toFixed(4)})`;
             }
           });
@@ -4296,15 +4307,26 @@ export default function PdfViewer() {
           cancelAnimationFrame(rafId);
           rafId = 0;
         }
+        const finalZoom = Math.round(liveExactZoom);
+        const appliedRatio = finalZoom / startZoom;
         const content = getContent();
-        if (content) {
+        if (finalZoom !== liveZoomRef.current) {
+          setZoom(finalZoom);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (content) {
+                content.style.transform = "";
+                content.style.transformOrigin = "";
+                content.style.willChange = "";
+              }
+              el.scrollLeft = Math.max(0, (startScrollLeft + midX) * appliedRatio - midX);
+              el.scrollTop = Math.max(0, (startScrollTop + midY) * appliedRatio - midY);
+            });
+          });
+        } else if (content) {
           content.style.transform = "";
           content.style.transformOrigin = "";
           content.style.willChange = "";
-        }
-        const finalZoom = Math.round(liveExactZoom);
-        if (finalZoom !== liveZoomRef.current) {
-          setZoom(finalZoom);
         }
       }
     };
@@ -4341,7 +4363,7 @@ export default function PdfViewer() {
   return (
     <div
       ref={scrollRef}
-      className="h-screen overflow-y-auto overscroll-y-contain bg-neutral-100"
+      className="h-screen overflow-auto overscroll-contain bg-neutral-100"
       style={{ height: "100dvh", overscrollBehaviorY: "contain", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       <input
@@ -4983,7 +5005,7 @@ export default function PdfViewer() {
               </aside>
             </>
             )}
-          <main ref={mainRef} className="flex min-w-0 flex-1 flex-col gap-4 px-4 py-6">
+          <main ref={mainRef} className="flex min-w-0 flex-1 flex-col gap-3 px-1.5 py-3 sm:gap-4 sm:px-4 sm:py-6">
             {pages.map((page, i) => (
               // 100% = min(viewport, 46rem) — the same width max-w-3xl + px-4 gave before.
               <div
@@ -4991,7 +5013,7 @@ export default function PdfViewer() {
                 ref={(el) => {
                   pageRefs.current[i] = el;
                 }}
-                className="mx-auto transition-[width] duration-150 ease-out"
+                className="mx-auto"
                 style={{ width: `calc(min(100%, 46rem) * ${zoom / 100})` }}
               >
               <PageView
