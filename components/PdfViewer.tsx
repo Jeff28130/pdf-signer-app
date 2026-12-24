@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -4247,6 +4248,24 @@ export default function PdfViewer() {
   // __PINCH_ZOOM_HANDLER__
   const liveZoomRef = useRef(zoom);
   liveZoomRef.current = zoom;
+  const pendingPinchCommitRef = useRef<{ scrollLeft: number; scrollTop: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const commit = pendingPinchCommitRef.current;
+    if (!commit) return;
+    pendingPinchCommitRef.current = null;
+    const content = mainRef.current;
+    const el = scrollRef.current;
+    if (content) {
+      content.style.transform = "";
+      content.style.transformOrigin = "";
+      content.style.willChange = "";
+    }
+    if (el) {
+      el.scrollLeft = commit.scrollLeft;
+      el.scrollTop = commit.scrollTop;
+    }
+  }, [zoom]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -4311,18 +4330,11 @@ export default function PdfViewer() {
         const appliedRatio = finalZoom / startZoom;
         const content = getContent();
         if (finalZoom !== liveZoomRef.current) {
+          pendingPinchCommitRef.current = {
+            scrollLeft: Math.max(0, (startScrollLeft + midX) * appliedRatio - midX),
+            scrollTop: Math.max(0, (startScrollTop + midY) * appliedRatio - midY),
+          };
           setZoom(finalZoom);
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              if (content) {
-                content.style.transform = "";
-                content.style.transformOrigin = "";
-                content.style.willChange = "";
-              }
-              el.scrollLeft = Math.max(0, (startScrollLeft + midX) * appliedRatio - midX);
-              el.scrollTop = Math.max(0, (startScrollTop + midY) * appliedRatio - midY);
-            });
-          });
         } else if (content) {
           content.style.transform = "";
           content.style.transformOrigin = "";
