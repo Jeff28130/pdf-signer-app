@@ -4243,6 +4243,41 @@ export default function PdfViewer() {
   // The text box that is currently selected, if any: it gets the formatting bar in the header.
   const selectedText = texts.find((t) => t.id === selectedId) ?? null;
 
+  
+  // __PINCH_ZOOM_HANDLER__
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !hasDoc) return;
+    let startDist = 0;
+    let startZoom = 100;
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        startDist = dist(e.touches);
+        startZoom = zoom;
+      }
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && startDist > 0) {
+        e.preventDefault();
+        const scale = dist(e.touches) / startDist;
+        const next = Math.round(clamp(startZoom * scale, ZOOM_MIN, ZOOM_MAX));
+        setZoom(next);
+      }
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) startDist = 0;
+    };
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [hasDoc, zoom]);
+
   useEffect(() => {
     if (!exportMenuOpen) return;
     const onDown = (e: Event) => {
@@ -4263,7 +4298,7 @@ export default function PdfViewer() {
     <div
       ref={scrollRef}
       className="h-screen overflow-y-auto overscroll-y-contain bg-neutral-100"
-      style={{ height: "100dvh", overscrollBehaviorY: "contain", paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+      style={{ height: "100dvh", overscrollBehaviorY: "contain", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       <input
         ref={inputRef}
@@ -4347,7 +4382,7 @@ export default function PdfViewer() {
       ) : (
         /* -------------------------------- Editor --------------------------------- */
         <>
-          <header ref={headerRef} className="sticky left-0 top-0 z-20 border-b border-neutral-200 bg-white shadow-sm">
+          <header ref={headerRef} style={{ paddingTop: "env(safe-area-inset-top, 0px)" }} className="sticky left-0 top-0 z-20 border-b border-neutral-200 bg-white shadow-sm">
             <div className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-1.5 px-3 py-1.5">
               <button
                 type="button"
