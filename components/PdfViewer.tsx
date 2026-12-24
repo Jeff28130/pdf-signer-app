@@ -3034,6 +3034,31 @@ export default function PdfViewer() {
 
   const openPicker = () => inputRef.current?.click();
 
+  
+  // __CAPACITOR_PDF_BRIDGE__
+  useEffect(() => {
+    const loadFromNative = async () => {
+      try {
+        const cap = (window as unknown as {
+          Capacitor?: { Plugins?: { PdfIntent?: { getPendingPdf?: () => Promise<{ name?: string; base64?: string }> } } };
+        }).Capacitor;
+        const res = await cap?.Plugins?.PdfIntent?.getPendingPdf?.();
+        if (res?.base64) {
+          const bin = atob(res.base64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          void openPdf(res.name || "document.pdf", async () => bytes);
+        }
+      } catch (err) {
+        console.error("Native PDF load failed:", err);
+      }
+    };
+    void loadFromNative();
+    const onNativePdf = () => { void loadFromNative(); };
+    window.addEventListener("capacitor-pdf-ready", onNativePdf);
+    return () => window.removeEventListener("capacitor-pdf-ready", onNativePdf);
+  }, []);
+
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget;
     const file = input.files?.[0];
