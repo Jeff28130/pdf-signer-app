@@ -4245,38 +4245,77 @@ export default function PdfViewer() {
 
   
   // __PINCH_ZOOM_HANDLER__
+  const liveZoomRef = useRef(zoom);
+  liveZoomRef.current = zoom;
+
   useEffect(() => {
     const el = scrollRef.current;
     if (!el || !hasDoc) return;
     let startDist = 0;
     let startZoom = 100;
+    let pendingZoom = 100;
+    let rafId = 0;
+
+    const getContent = () => el.querySelector("main") as HTMLElement | null;
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 2) {
         startDist = dist(e.touches);
-        startZoom = zoom;
+        startZoom = liveZoomRef.current;
+        pendingZoom = startZoom;
       }
     };
+
     const onTouchMove = (e: TouchEvent) => {
       if (e.touches.length === 2 && startDist > 0) {
         e.preventDefault();
-        const scale = dist(e.touches) / startDist;
-        const next = Math.round(clamp(startZoom * scale, ZOOM_MIN, ZOOM_MAX));
-        setZoom(next);
+        const ratio = dist(e.touches) / startDist;
+        pendingZoom = Math.round(clamp(startZoom * ratio, ZOOM_MIN, ZOOM_MAX));
+        if (!rafId) {
+          rafId = requestAnimationFrame(() => {
+            rafId = 0;
+            const content = getContent();
+            if (content && startZoom > 0) {
+              const liveRatio = pendingZoom / startZoom;
+              content.style.transformOrigin = "top center";
+              content.style.transform = `scale(${liveRatio})`;
+            }
+          });
+        }
       }
     };
+
     const onTouchEnd = (e: TouchEvent) => {
-      if (e.touches.length < 2) startDist = 0;
+      if (startDist > 0 && e.touches.length < 2) {
+        startDist = 0;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        const content = getContent();
+        if (content) {
+          content.style.transform = "";
+          content.style.transformOrigin = "";
+        }
+        if (pendingZoom !== liveZoomRef.current) {
+          setZoom(pendingZoom);
+        }
+      }
     };
+
     el.addEventListener("touchstart", onTouchStart, { passive: true });
     el.addEventListener("touchmove", onTouchMove, { passive: false });
     el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("touchcancel", onTouchEnd, { passive: true });
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       el.removeEventListener("touchstart", onTouchStart);
       el.removeEventListener("touchmove", onTouchMove);
       el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
     };
-  }, [hasDoc, zoom]);
+  }, [hasDoc]);
 
   useEffect(() => {
     if (!exportMenuOpen) return;
