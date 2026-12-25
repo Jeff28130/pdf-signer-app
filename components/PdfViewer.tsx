@@ -3388,7 +3388,7 @@ export default function PdfViewer() {
   const fitToPage = () => {
     anchorScroll();
     if (anchorRef.current) anchorRef.current.left = 0;
-    setZoom(100);
+    setZoom(typeof window !== "undefined" && window.innerWidth < 640 ? 70 : 100);
   };
 
   const commitZoomDraft = () => {
@@ -5025,8 +5025,8 @@ export default function PdfViewer() {
                 ref={(el) => {
                   pageRefs.current[i] = el;
                 }}
-                className="mx-auto"
-                style={{ width: `calc(min(100%, 46rem) * ${zoom / 100})` }}
+                className="mx-auto w-[calc(145%*var(--z))] sm:w-[calc(min(100%,46rem)*var(--z))]"
+                style={{ "--z": zoom / 100 } as CSSProperties}
               >
               <PageView
                 page={page}
