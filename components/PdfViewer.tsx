@@ -45,7 +45,7 @@ const MIN_SIGNATURE_WIDTH = 0.06;
 
 // Page zoom in percent. 100% = the original page width (max-w-3xl, or the viewport if narrower).
 const ZOOM_MIN = 50;
-const ZOOM_MAX = 400;
+const ZOOM_MAX = 800;
 const ZOOM_STEP = 10;
 
 // Text metrics shared by the on-screen editor and the PDF export so they line up.
@@ -4017,7 +4017,7 @@ export default function PdfViewer() {
   const hasDoc = pages.length > 0;
 
   // Higher zoom re-renders pages at a higher resolution (in steps) so they stay sharp.
-  const quality = zoom <= 100 ? 1 : zoom <= 150 ? 1.25 : 1.5;
+  const quality = zoom <= 100 ? 1 : zoom <= 150 ? 1.25 : zoom <= 250 ? 1.5 : 2.0;
 
   // While zoom/rotation animates, keep the reader's place in the scrolling area.
   useEffect(() => {
