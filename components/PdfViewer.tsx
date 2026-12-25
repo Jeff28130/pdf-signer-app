@@ -4376,7 +4376,7 @@ export default function PdfViewer() {
     <div
       ref={scrollRef}
       className="h-screen overflow-auto overscroll-contain bg-neutral-100"
-      style={{ height: "100dvh", overscrollBehaviorY: "contain", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+      style={{ height: "calc(100dvh - env(safe-area-inset-bottom, 0px))", overscrollBehaviorY: "contain" }}
     >
       <input
         ref={inputRef}
