@@ -2964,6 +2964,13 @@ export default function PdfViewer() {
   const [docKey, setDocKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // __PASSWORD_PDF_SUPPORT__
+  const [passwordPrompt, setPasswordPrompt] = useState<{
+    name: string;
+    bytes: Uint8Array;
+    incorrect: boolean;
+  } | null>(null);
+  const [passwordInput, setPasswordInput] = useState("");
 
   const [texts, setTexts] = useState<TextItem[]>([]);
   const [signatures, setSignatures] = useState<SignatureItem[]>([]);
@@ -3097,10 +3104,11 @@ export default function PdfViewer() {
   };
 
   // The one path every PDF goes through, whether it was uploaded or created blank.
-  async function openPdf(name: string, getBytes: () => Promise<Uint8Array>) {
+  async function openPdf(name: string, getBytes: () => Promise<Uint8Array>, password?: string) {
     const loadId = ++loadIdRef.current;
     setLoading(true);
     setError(null);
+    let cachedOriginal: Uint8Array | null = null;
 
     try {
       // Imported on demand so pdfjs-dist never runs during server rendering.
@@ -3110,9 +3118,13 @@ export default function PdfViewer() {
       pdfjs.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
       const original = await getBytes();
+      cachedOriginal = original;
       // pdf.js transfers the buffer it is given to its worker (leaving it empty),
       // so hand it a copy and keep `original` intact for pdf-lib.
-      const doc = await pdfjs.getDocument({ data: original.slice() }).promise;
+      const doc = await pdfjs.getDocument({
+        data: original.slice(),
+        ...(password !== undefined ? { password } : {}),
+      }).promise;
       const loadedPages = await Promise.all(
         Array.from({ length: doc.numPages }, (_, i) => doc.getPage(i + 1)),
       );
@@ -3122,7 +3134,31 @@ export default function PdfViewer() {
 
       if (loadId !== loadIdRef.current) return; // a newer upload superseded this one
 
-      originalBytesRef.current = original;
+      let usableBytes = original;
+      if (password !== undefined) {
+        // Rasterize decrypted pages into a clean unencrypted PDF so signing & saving works seamlessly.
+        const unlockedDoc = await PDFDocument.create();
+        for (const p of loadedPages) {
+          const vp = p.getViewport({ scale: 2, rotation: p.rotate });
+          const c = document.createElement("canvas");
+          c.width = vp.width;
+          c.height = vp.height;
+          const ctx = c.getContext("2d");
+          if (ctx) {
+            await p.render({ canvas: c, canvasContext: ctx, viewport: vp }).promise;
+            const jpgBytes = await fetch(c.toDataURL("image/jpeg", 0.92)).then((r) => r.arrayBuffer());
+            const img = await unlockedDoc.embedJpg(jpgBytes);
+            const baseVp = p.getViewport({ scale: 1, rotation: p.rotate });
+            const newPage = unlockedDoc.addPage([baseVp.width, baseVp.height]);
+            newPage.drawImage(img, { x: 0, y: 0, width: baseVp.width, height: baseVp.height });
+          }
+        }
+        usableBytes = await unlockedDoc.save();
+      }
+
+      setPasswordPrompt(null);
+      setPasswordInput("");
+      originalBytesRef.current = usableBytes;
       setPages(loadedPages);
       setFileName(name);
       setDocKey(loadId);
@@ -3141,6 +3177,15 @@ export default function PdfViewer() {
       textIndexRef.current = new Map();
     } catch (err) {
       if (loadId !== loadIdRef.current) return;
+      if ((err as { name?: string })?.name === "PasswordException" && cachedOriginal) {
+        setLoading(false);
+        setPasswordPrompt({
+          name,
+          bytes: cachedOriginal,
+          incorrect: (err as { code?: number })?.code === 2,
+        });
+        return;
+      }
       console.error(err);
       setError("Couldn't open that PDF. It may be corrupted or password-protected.");
     } finally {
@@ -4411,6 +4456,58 @@ export default function PdfViewer() {
         onChange={handleScanAppend}
         className="hidden"
       />
+
+      {passwordPrompt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!passwordPrompt || !passwordInput) return;
+              const { name, bytes } = passwordPrompt;
+              void openPdf(name, async () => bytes, passwordInput);
+            }}
+            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+          >
+            <h2 className="text-lg font-semibold text-neutral-900">Password Required</h2>
+            <p className="mt-1 text-xs text-neutral-500 truncate">{passwordPrompt.name}</p>
+            <p className="mt-2 text-sm text-neutral-600">
+              This PDF is password protected. Enter the password to unlock and view it.
+            </p>
+            <input
+              type="password"
+              autoFocus
+              value={passwordInput}
+              onChange={(e) => setPasswordInput(e.target.value)}
+              placeholder="Enter PDF password"
+              className="mt-4 h-11 w-full rounded-lg border border-neutral-300 px-3 text-sm text-neutral-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600"
+            />
+            {passwordPrompt.incorrect && (
+              <p role="alert" className="mt-2 text-xs font-medium text-red-600">
+                Incorrect password. Please try again.
+              </p>
+            )}
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setPasswordPrompt(null);
+                  setPasswordInput("");
+                }}
+                className="inline-flex h-10 items-center rounded-lg border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={!passwordInput}
+                className="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                Unlock PDF
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {!hasDoc ? (
         /* ------------------------------ Upload screen ----------------------------- */
