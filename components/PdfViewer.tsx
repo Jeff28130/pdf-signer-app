@@ -2971,6 +2971,7 @@ export default function PdfViewer() {
     incorrect: boolean;
   } | null>(null);
   const [passwordInput, setPasswordInput] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [texts, setTexts] = useState<TextItem[]>([]);
   const [signatures, setSignatures] = useState<SignatureItem[]>([]);
@@ -3158,6 +3159,7 @@ export default function PdfViewer() {
 
       setPasswordPrompt(null);
       setPasswordInput("");
+      setShowPassword(false);
       originalBytesRef.current = usableBytes;
       setPages(loadedPages);
       setFileName(name);
@@ -4473,14 +4475,35 @@ export default function PdfViewer() {
             <p className="mt-2 text-sm text-neutral-600">
               This PDF is password protected. Enter the password to unlock and view it.
             </p>
-            <input
-              type="password"
-              autoFocus
-              value={passwordInput}
-              onChange={(e) => setPasswordInput(e.target.value)}
-              placeholder="Enter PDF password"
-              className="mt-4 h-11 w-full rounded-lg border border-neutral-300 px-3 text-sm text-neutral-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600"
-            />
+            <div className="relative mt-4">
+              <input
+                type={showPassword ? "text" : "password"}
+                autoFocus
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                placeholder="Enter PDF password"
+                className="h-11 w-full rounded-lg border border-neutral-300 pl-3 pr-11 text-sm text-neutral-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-neutral-500 hover:text-neutral-800"
+              >
+                {showPassword ? (
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                    <line x1="1" y1="1" x2="23" y2="23" />
+                  </svg>
+                ) : (
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
+            </div>
             {passwordPrompt.incorrect && (
               <p role="alert" className="mt-2 text-xs font-medium text-red-600">
                 Incorrect password. Please try again.
@@ -4492,6 +4515,7 @@ export default function PdfViewer() {
                 onClick={() => {
                   setPasswordPrompt(null);
                   setPasswordInput("");
+      setShowPassword(false);
                 }}
                 className="inline-flex h-10 items-center rounded-lg border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
               >
